@@ -2,8 +2,8 @@ import Data.List (sort)
 
 main :: IO ()
 main = do
-  -- TODO: Read input from a file. The current solution is correct, but I putted input inside just in plain text, because I didn't have local haskell instalation. At home, I will read input from file using Monads.
-  let input = []
+  contents <- readFile "aoc1_input.txt"
+  let input = map (\x -> read x) $ words contents
   putStrLn $ show $ threeMostCommonProduct input
   putStrLn $ show $ threeLeastCommonProduct input
   

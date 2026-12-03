@@ -7,6 +7,7 @@ main = do
   contents <- readFile "aoc3_input.txt"
   let treeMap = lines contents
   putStrLn $ show $ countSquares treeMap
+  putStrLn $ show $ countRotatedSquares treeMap
 
 
 type TreeMap = [[Char]]
@@ -49,3 +50,23 @@ countSquares treeMap = sum $ enumMap (\row line -> throughLine row 0 line) treeM
         isThereTree DirDown sqLen i j = if isInBounds i j && (treeMap !! i !! j) == tree then isThereTree DirLeft sqLen (i - sqLen) j else 0
         isThereTree DirLeft sqLen i j = if isInBounds i j && (treeMap !! i !! j) == tree then isThereTree DirUp sqLen i (j - sqLen) else 0
         isThereTree DirUp sqLen i j = if isInBounds i j && (treeMap !! i !! j) == tree then 1 else 0
+
+countRotatedSquares:: TreeMap -> Int
+countRotatedSquares treeMap = sum $ flip enumMap treeMap $ \row line -> sum $ flip enumMap line $ \col x -> if x == tree then goRight row col (0, 0) else 0
+    where
+        isInBounds:: Int -> Int -> Bool
+        isInBounds i j = 0 <= i && i < length treeMap && 0 <= j && j < length (treeMap !! 0)
+
+        isThereTree:: Int -> Int -> Bool
+        isThereTree i j = isInBounds i j && treeMap !! i !! j == tree
+
+        goRight:: Int -> Int -> (Int, Int) -> Int
+        goRight i j (a, b) = if not $ isInBounds i j then 0 else goRight (i + 1) j (a + 1, b) + goDown i (j + 1) (a, b + 1)
+
+        goDown:: Int -> Int -> (Int, Int) -> Int
+        goDown i j (a, b) = if not $ isInBounds i j 
+                                then 0
+                                else if isThereTree i j then checkTree i j (a, b) + goDown i (j + 1) (a, b + 1) else goDown i (j + 1) (a, b + 1)
+        
+        checkTree:: Int -> Int -> (Int, Int) -> Int
+        checkTree i j (a, b) = if isThereTree (i - b) (j + a) && isThereTree (i - b - a) (j + a - b) then 1 else 0
